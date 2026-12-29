@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ground: #0E1116;
+  --color-surface: #151A21;
+  --color-surface-raised: #1D242E;
+  --color-ink: #F4F0E8;
+  --color-ink-muted: #9FA8B5;
+  --color-signal: #F05A28;
+  --color-signal-hover: #D94B1C;
+  --color-topo: #2DD4BF;
+  --color-topo-deep: #149A8A;
+  --color-caution: #F59E0B;
+  --color-danger: #EF4444;
+  --color-line: rgba(244, 240, 232, 0.1);
+  --color-line-strong: rgba(244, 240, 232, 0.2);
+
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-figtree), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #0E1116;
+    color: #F4F0E8;
+    font-family: var(--font-figtree), system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  html.custom-cursor-active,
+  html.custom-cursor-active *,
+  html.custom-cursor-active a,
+  html.custom-cursor-active button,
+  html.custom-cursor-active select,
+  html.custom-cursor-active input,
+  html.custom-cursor-active textarea,
+  html.custom-cursor-active [contenteditable="true"] {
+    cursor: none !important;
+  }
+
+  html.custom-cursor-active .leaflet-container,
+  html.custom-cursor-active .leaflet-container * {
+    cursor: grab !important;
+  }
+
+  html.custom-cursor-active .leaflet-container:active {
+    cursor: grabbing !important;
+  }
+
+  body {
+    background-color: #0E1116;
+    color: #F4F0E8;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    caret-color: #F05A28;
+  }
+
+  ::selection {
+    background-color: rgba(240, 90, 40, 0.32);
+    color: #F4F0E8;
+  }
+
+  :focus-visible {
+    outline: 2px solid #F05A28;
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 4px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp elevated plate surface with subtle top rim */
+.plate {
+  background-color: rgba(21, 26, 33, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(244, 240, 232, 0.09);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+}
+
+.plate-raised {
+  background-color: #1D242E;
+  border: 1px solid rgba(244, 240, 232, 0.14);
+  box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.65);
+}
+
+/* Custom themed scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0E1116;
+}
+::-webkit-scrollbar-thumb {
+  background: #273140;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #F05A28;
+}
+
+/* Leaflet map dark-themed popups and controls */
+.leaflet-container {
+  background: #0E1116 !important;
+  font-family: var(--font-figtree), system-ui, sans-serif !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: #151A21 !important;
+  color: #F4F0E8 !important;
+  border: 1px solid rgba(244, 240, 232, 0.14) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5) !important;
+}
+
+.leaflet-popup-tip {
+  background: #151A21 !important;
+  border: 1px solid rgba(244, 240, 232, 0.14) !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(14, 17, 22, 0.78) !important;
+  color: #9FA8B5 !important;
+  font-size: 10px !important;
+}
+.leaflet-control-attribution a {
+  color: #2DD4BF !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

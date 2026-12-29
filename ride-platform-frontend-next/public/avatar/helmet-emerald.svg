@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    <radialGradient id="bg-helmet-emerald" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#1D242E"/>
+      <stop offset="100%" stop-color="#0E1116"/>
+    </radialGradient>
+    <linearGradient id="shell-helmet-emerald" x1="25%" y1="15%" x2="80%" y2="85%">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="48%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="visor-helmet-emerald" x1="0%" y1="10%" x2="100%" y2="90%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="45%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="sheen-helmet-emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="256" height="256" rx="36" fill="url(#bg-helmet-emerald)"/>
+  <!-- Subtle topographic contour rings -->
+  <ellipse cx="128" cy="140" rx="108" ry="88" stroke="rgba(244,240,232,0.06)" stroke-width="1.2"/>
+  <ellipse cx="128" cy="140" rx="86" ry="70" stroke="rgba(244,240,232,0.045)" stroke-width="1.2"/>
+  <!-- Ground shadow -->
+  <ellipse cx="128" cy="218" rx="68" ry="11" fill="#000000" fill-opacity="0.45"/>
+
+  <!-- Adventure peak / sun visor -->
+  <path d="M58 92 L24 80 C20 78 21 72 26 70 L78 58 C100 53 128 56 146 66 L132 82 C108 77 80 82 58 92 Z" fill="#181F28" stroke="#090C10" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M36 74 L76 64 C96 60 116 61 130 67" stroke="#A7F3D0" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.88"/>
+
+  <!-- Main full-face adventure helmet shell -->
+  <path d="M138 52 C188 52 216 86 218 134 C220 166 208 189 182 199 C158 208 122 210 92 206 C64 202 48 188 46 168 L44 152 C44 146 48 140 52 136 C48 122 50 104 60 88 C74 65 102 52 138 52 Z" fill="url(#shell-helmet-emerald)" stroke="#090C10" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Racing side contour stripe -->
+  <path d="M150 56 C188 62 208 92 210 132 C211 154 204 172 190 184" stroke="#A7F3D0" stroke-width="7" stroke-linecap="round" stroke-opacity="0.9"/>
+  <path d="M156 72 C182 79 196 102 197 132" stroke="#0E1116" stroke-width="3.5" stroke-linecap="round" stroke-opacity="0.45"/>
+
+  <!-- Crown air intake vent -->
+  <path d="M108 56 C126 51 146 51 162 57 L156 67 C142 63 126 63 114 66 Z" fill="#151A21" stroke="#090C10" stroke-width="2"/>
+  <path d="M121 58 L149 59" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Tinted wide adventure visor -->
+  <path d="M51 98 C72 86 104 82 134 89 C147 92 156 101 157 114 C158 130 151 144 139 149 C114 159 78 158 51 146 C46 144 43 137 44 128 C44 116 46 105 51 98 Z" fill="url(#visor-helmet-emerald)" stroke="#090C10" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Visor reflection highlight -->
+  <path d="M57 104 C74 95 102 91 128 96 C138 98 145 103 147 111 C130 107 100 112 56 130 C52 121 52 110 57 104 Z" fill="url(#sheen-helmet-emerald)"/>
+  <path d="M64 139 C84 146 112 146 132 140" stroke="#94A3B8" stroke-width="1.6" stroke-opacity="0.35" stroke-linecap="round"/>
+
+  <!-- Chin guard sculpted detail & vent -->
+  <path d="M50 162 L92 168 L108 188 L56 184 C50 180 48 172 50 162 Z" fill="#151A21" stroke="#090C10" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M58 169 L88 173" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+  <path d="M61 177 L93 180" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Rear lower neck spoiler & collar trim -->
+  <path d="M196 188 L216 180 L212 194 L182 203 Z" fill="#151A21" stroke="#090C10" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M54 196 C90 212 152 213 190 198 C198 195 204 190 207 185 L202 196 C192 208 158 219 116 219 C84 219 60 210 51 200 Z" fill="#151A21" stroke="#090C10" stroke-width="2"/>
+
+  <!-- Visor pivot hinge -->
+  <circle cx="152" cy="116" r="10" fill="#181F28" stroke="#090C10" stroke-width="2.5"/>
+  <circle cx="152" cy="116" r="4.5" fill="#A7F3D0"/>
+  <circle cx="152" cy="116" r="2" fill="#0E1116"/>
+</svg>
