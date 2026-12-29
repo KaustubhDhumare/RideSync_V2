@@ -13,8 +13,11 @@ import {
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { AuthContext } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 import BrandMark from "./BrandMark";
 
 const navItems = [
@@ -38,9 +41,12 @@ const mobileTabs = [
 export default function AppShell({ children }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isDropletMoving, setIsDropletMoving] = useState(false);
+  const [isDesktopDropletMoving, setIsDesktopDropletMoving] = useState(false);
   const prevIndexRef = useRef(-1);
+  const prevDesktopIndexRef = useRef(-1);
   const touchStartRef = useRef(null);
   const { user, logout } = useContext(AuthContext);
+  const { isDark, toggleTheme } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -55,6 +61,25 @@ export default function AppShell({ children }) {
     }
     return pathname === href;
   };
+
+  const activeDesktopIndex = navItems.findIndex((item) =>
+    isRouteActive(item.href)
+  );
+
+  // Trigger brief vertical liquid stretch when switching desktop sidebar tabs
+  useEffect(() => {
+    if (activeDesktopIndex < 0) return;
+    if (
+      prevDesktopIndexRef.current !== -1 &&
+      prevDesktopIndexRef.current !== activeDesktopIndex
+    ) {
+      setIsDesktopDropletMoving(true);
+      const timer = setTimeout(() => setIsDesktopDropletMoving(false), 300);
+      prevDesktopIndexRef.current = activeDesktopIndex;
+      return () => clearTimeout(timer);
+    }
+    prevDesktopIndexRef.current = activeDesktopIndex;
+  }, [activeDesktopIndex]);
 
   const activeMobileIndex = mobileTabs.findIndex((item) =>
     isRouteActive(item.href)
@@ -183,7 +208,24 @@ export default function AppShell({ children }) {
               </button>
             </div>
 
-            <nav className="space-y-1" aria-label="Workspace">
+            <nav className="relative flex flex-col gap-1" aria-label="Workspace">
+              {/* Sliding Liquid Droplet Active Pill (40px row + 4px gap = 44px step) */}
+              {activeDesktopIndex >= 0 && (
+                <span
+                  aria-hidden="true"
+                  style={{
+                    transform: `translateY(${activeDesktopIndex * 44}px) ${
+                      isDesktopDropletMoving
+                        ? "scaleY(1.22) scaleX(0.95)"
+                        : "scaleY(1) scaleX(1)"
+                    }`,
+                    transition:
+                      "transform 0.36s cubic-bezier(0.34, 1.38, 0.64, 1)",
+                  }}
+                  className="pointer-events-none absolute top-0 left-0 right-0 h-10 rounded-lg bg-signal z-0 will-change-transform"
+                />
+              )}
+
               {navItems.map((item) => {
                 const active = isRouteActive(item.href);
                 const Icon = item.icon;
@@ -194,19 +236,17 @@ export default function AppShell({ children }) {
                     prefetch={true}
                     title={isCollapsed ? item.name : undefined}
                     aria-label={isCollapsed ? item.name : undefined}
-                    className={`flex items-center rounded-lg text-sm transition-colors duration-150 ${
-                      isCollapsed
-                        ? "justify-center p-2.5"
-                        : "gap-3 px-3.5 py-2.5"
+                    className={`relative z-10 flex items-center h-10 rounded-lg text-sm transition-colors duration-200 active:scale-[0.98] ${
+                      isCollapsed ? "justify-center px-0" : "gap-3 px-3.5"
                     } ${
                       active
-                        ? "bg-signal text-ground font-bold"
+                        ? "text-ground font-bold"
                         : "text-ink-muted font-medium hover:text-ink hover:bg-surface-raised/70"
                     }`}
                   >
                     <Icon
-                      className={`h-4 w-4 shrink-0 ${
-                        active ? "text-ground" : "text-ink-muted"
+                      className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+                        active ? "text-ground scale-110" : "text-ink-muted"
                       }`}
                     />
                     {!isCollapsed && (
@@ -250,6 +290,29 @@ export default function AppShell({ children }) {
 
             <button
               type="button"
+              onClick={(e) => toggleTheme(e)}
+              title={isDark ? "Switch to Bright Mode" : "Switch to Dark Mode"}
+              aria-label={
+                isDark ? "Switch to Bright Mode" : "Switch to Dark Mode"
+              }
+              className={`w-full flex items-center rounded-lg text-sm font-medium text-ink-muted hover:text-ink hover:bg-surface-raised/70 border border-transparent hover:border-line transition-colors ${
+                isCollapsed ? "justify-center p-2.5" : "gap-3 px-3.5 py-2.5"
+              }`}
+            >
+              {isDark ? (
+                <Sun className="h-4 w-4 shrink-0 text-caution" />
+              ) : (
+                <Moon className="h-4 w-4 shrink-0 text-signal" />
+              )}
+              {!isCollapsed && (
+                <span className="truncate">
+                  {isDark ? "Bright Mode" : "Dark Mode"}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={handleLogout}
               title={isCollapsed ? "Log Out" : undefined}
               aria-label={isCollapsed ? "Log Out" : undefined}
@@ -270,6 +333,20 @@ export default function AppShell({ children }) {
         <header className="md:hidden sticky top-0 z-30 h-14 px-4 bg-ground/95 backdrop-blur-md border-b border-line flex items-center justify-between">
           <BrandMark href="/" size="sm" />
           <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={(e) => toggleTheme(e)}
+              aria-label={
+                isDark ? "Switch to Bright Mode" : "Switch to Dark Mode"
+              }
+              className="p-2 rounded-lg bg-surface border border-line text-ink-muted hover:text-ink transition-colors"
+            >
+              {isDark ? (
+                <Sun className="h-4 w-4 text-caution" />
+              ) : (
+                <Moon className="h-4 w-4 text-signal" />
+              )}
+            </button>
             <Link
               href="/settings"
               prefetch={true}
@@ -323,12 +400,12 @@ export default function AppShell({ children }) {
                 {/* Smooth cosine-like bell curve with zero-slope tangents at ends and peak */}
                 <path
                   d="M 0 20 C 46 20, 54 1, 92 1 C 130 1, 138 20, 184 20 L 184 84 L 0 84 Z"
-                  fill="rgba(14, 17, 22, 0.95)"
+                  style={{ fill: "var(--nav-fill)" }}
                 />
                 {/* Continuous subtle top hairline aligned seamlessly with left & right border-t */}
                 <path
                   d="M 0 20.5 C 46 20.5, 54 1.5, 92 1.5 C 130 1.5, 138 20.5, 184 20.5"
-                  stroke="rgba(244, 240, 232, 0.1)"
+                  style={{ stroke: "var(--border-line)" }}
                   strokeWidth="1"
                 />
               </svg>

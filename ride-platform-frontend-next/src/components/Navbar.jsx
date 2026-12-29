@@ -15,8 +15,11 @@ import {
   History,
   User,
   LogOut,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { AuthContext } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 import BrandMark from "./BrandMark";
 
 const loggedOutTabs = [
@@ -37,6 +40,7 @@ const loggedInTabs = [
 
 export default function Navbar() {
   const { user, logout } = useContext(AuthContext);
+  const { isDark, toggleTheme } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -176,6 +180,21 @@ export default function Navbar() {
               Workflow
             </Link>
             <div className="h-5 w-px bg-line" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={(e) => toggleTheme(e)}
+              title={isDark ? "Switch to Bright Mode" : "Switch to Dark Mode"}
+              aria-label={
+                isDark ? "Switch to Bright Mode" : "Switch to Dark Mode"
+              }
+              className="p-2 rounded-lg bg-surface hover:bg-surface-raised border border-line text-ink-muted hover:text-ink transition-colors"
+            >
+              {isDark ? (
+                <Sun className="h-4 w-4 text-caution" />
+              ) : (
+                <Moon className="h-4 w-4 text-signal" />
+              )}
+            </button>
             {user ? (
               <div className="flex items-center gap-3">
                 <Link
@@ -210,17 +229,33 @@ export default function Navbar() {
             )}
           </nav>
 
-          {/* Mobile Top Bar Right Action (only Log Out when signed in) */}
-          {user && (
+          {/* Mobile Top Bar Right Actions */}
+          <div className="md:hidden flex items-center gap-1.5">
             <button
               type="button"
-              onClick={handleLogout}
-              aria-label="Log Out"
-              className="md:hidden p-2 rounded-lg bg-surface border border-line text-ink-muted hover:text-danger hover:border-danger/30 transition-colors"
+              onClick={(e) => toggleTheme(e)}
+              aria-label={
+                isDark ? "Switch to Bright Mode" : "Switch to Dark Mode"
+              }
+              className="p-2 rounded-lg bg-surface border border-line text-ink-muted hover:text-ink transition-colors"
             >
-              <LogOut className="h-4 w-4" />
+              {isDark ? (
+                <Sun className="h-4 w-4 text-caution" />
+              ) : (
+                <Moon className="h-4 w-4 text-signal" />
+              )}
             </button>
-          )}
+            {user && (
+              <button
+                type="button"
+                onClick={handleLogout}
+                aria-label="Log Out"
+                className="p-2 rounded-lg bg-surface border border-line text-ink-muted hover:text-danger hover:border-danger/30 transition-colors"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
@@ -246,11 +281,11 @@ export default function Navbar() {
               >
                 <path
                   d="M 0 20 C 46 20, 54 1, 92 1 C 130 1, 138 20, 184 20 L 184 84 L 0 84 Z"
-                  fill="rgba(14, 17, 22, 0.95)"
+                  style={{ fill: "var(--nav-fill)" }}
                 />
                 <path
                   d="M 0 20.5 C 46 20.5, 54 1.5, 92 1.5 C 130 1.5, 138 20.5, 184 20.5"
-                  stroke="rgba(244, 240, 232, 0.1)"
+                  style={{ stroke: "var(--border-line)" }}
                   strokeWidth="1"
                 />
               </svg>

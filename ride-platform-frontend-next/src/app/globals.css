@@ -1,19 +1,64 @@
 @import "tailwindcss";
 
+:root,
+:root[data-theme="dark"] {
+  --bg-ground: #0E1116;
+  --bg-surface: #151A21;
+  --bg-surface-raised: #1D242E;
+  --text-ink: #F4F0E8;
+  --text-ink-muted: #9FA8B5;
+  --accent-signal: #F05A28;
+  --accent-signal-hover: #D94B1C;
+  --accent-topo: #2DD4BF;
+  --accent-topo-deep: #149A8A;
+  --accent-caution: #F59E0B;
+  --accent-danger: #EF4444;
+  --border-line: rgba(244, 240, 232, 0.1);
+  --border-line-strong: rgba(244, 240, 232, 0.2);
+  --plate-bg: rgba(21, 26, 33, 0.88);
+  --plate-raised-bg: #1D242E;
+  --nav-fill: rgba(14, 17, 22, 0.95);
+  --scroll-track: #0E1116;
+  --scroll-thumb: #273140;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg-ground: #F4F1EA;
+  --bg-surface: #FFFFFF;
+  --bg-surface-raised: #EAE5D9;
+  --text-ink: #11161E;
+  --text-ink-muted: #4B5563;
+  --accent-signal: #E04A1A;
+  --accent-signal-hover: #C43C11;
+  --accent-topo: #0D9488;
+  --accent-topo-deep: #0F766E;
+  --accent-caution: #D97706;
+  --accent-danger: #DC2626;
+  --border-line: rgba(17, 22, 30, 0.1);
+  --border-line-strong: rgba(17, 22, 30, 0.19);
+  --plate-bg: rgba(255, 255, 255, 0.88);
+  --plate-raised-bg: #FFFFFF;
+  --nav-fill: rgba(244, 241, 234, 0.96);
+  --scroll-track: #EAE5D9;
+  --scroll-thumb: #B6AFA0;
+  color-scheme: light;
+}
+
 @theme inline {
-  --color-ground: #0E1116;
-  --color-surface: #151A21;
-  --color-surface-raised: #1D242E;
-  --color-ink: #F4F0E8;
-  --color-ink-muted: #9FA8B5;
-  --color-signal: #F05A28;
-  --color-signal-hover: #D94B1C;
-  --color-topo: #2DD4BF;
-  --color-topo-deep: #149A8A;
-  --color-caution: #F59E0B;
-  --color-danger: #EF4444;
-  --color-line: rgba(244, 240, 232, 0.1);
-  --color-line-strong: rgba(244, 240, 232, 0.2);
+  --color-ground: var(--bg-ground);
+  --color-surface: var(--bg-surface);
+  --color-surface-raised: var(--bg-surface-raised);
+  --color-ink: var(--text-ink);
+  --color-ink-muted: var(--text-ink-muted);
+  --color-signal: var(--accent-signal);
+  --color-signal-hover: var(--accent-signal-hover);
+  --color-topo: var(--accent-topo);
+  --color-topo-deep: var(--accent-topo-deep);
+  --color-caution: var(--accent-caution);
+  --color-danger: var(--accent-danger);
+  --color-line: var(--border-line);
+  --color-line-strong: var(--border-line-strong);
 
   --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
   --font-sans: var(--font-figtree), system-ui, -apple-system, sans-serif;
@@ -22,8 +67,8 @@
 
 @layer base {
   html {
-    background-color: #0E1116;
-    color: #F4F0E8;
+    background-color: var(--bg-ground);
+    color: var(--text-ink);
     font-family: var(--font-figtree), system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
   }
@@ -49,27 +94,44 @@
   }
 
   body {
-    background-color: #0E1116;
-    color: #F4F0E8;
+    background-color: var(--bg-ground);
+    color: var(--text-ink);
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    caret-color: #F05A28;
+    caret-color: var(--accent-signal);
   }
 
   ::selection {
-    background-color: rgba(240, 90, 40, 0.32);
-    color: #F4F0E8;
+    background-color: rgba(240, 90, 40, 0.28);
+    color: var(--text-ink);
   }
 
   :focus-visible {
-    outline: 2px solid #F05A28;
+    outline: 2px solid var(--accent-signal);
     outline-offset: 2px;
   }
 
   a {
     text-underline-offset: 4px;
   }
+
+  /* Hide native browser up/down arrows on number inputs */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+}
+
+/* Keep date/time calendar icon readable in both themes */
+:root[data-theme="light"] input[type="date"],
+:root[data-theme="light"] input[type="time"] {
+  color-scheme: light !important;
 }
 
 .font-display {
@@ -81,17 +143,24 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Crisp elevated plate surface with subtle top rim */
 .plate {
-  background-color: rgba(21, 26, 33, 0.88);
+  background-color: var(--plate-bg);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(244, 240, 232, 0.09);
+  border: 1px solid var(--border-line);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-theme="dark"] .plate {
   box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
 }
 
 .plate-raised {
-  background-color: #1D242E;
-  border: 1px solid rgba(244, 240, 232, 0.14);
+  background-color: var(--plate-raised-bg);
+  border: 1px solid var(--border-line-strong);
+  box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.22);
+}
+
+:root[data-theme="dark"] .plate-raised {
   box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.65);
 }
 
@@ -101,42 +170,42 @@
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0E1116;
+  background: var(--scroll-track);
 }
 ::-webkit-scrollbar-thumb {
-  background: #273140;
+  background: var(--scroll-thumb);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #F05A28;
+  background: var(--accent-signal);
 }
 
-/* Leaflet map dark-themed popups and controls */
+/* Leaflet map themed popups and controls */
 .leaflet-container {
-  background: #0E1116 !important;
+  background: var(--bg-surface-raised) !important;
   font-family: var(--font-figtree), system-ui, sans-serif !important;
 }
 
 .leaflet-popup-content-wrapper {
-  background: #151A21 !important;
-  color: #F4F0E8 !important;
-  border: 1px solid rgba(244, 240, 232, 0.14) !important;
+  background: var(--bg-surface) !important;
+  color: var(--text-ink) !important;
+  border: 1px solid var(--border-line-strong) !important;
   border-radius: 10px !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25) !important;
 }
 
 .leaflet-popup-tip {
-  background: #151A21 !important;
-  border: 1px solid rgba(244, 240, 232, 0.14) !important;
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-line-strong) !important;
 }
 
 .leaflet-control-attribution {
-  background: rgba(14, 17, 22, 0.78) !important;
-  color: #9FA8B5 !important;
+  background: var(--nav-fill) !important;
+  color: var(--text-ink-muted) !important;
   font-size: 10px !important;
 }
 .leaflet-control-attribution a {
-  color: #2DD4BF !important;
+  color: var(--accent-topo) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -150,4 +219,24 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* View Transitions radial theme reveal emanating from clicked button */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+html.theme-transitioning,
+html.theme-transitioning * {
+  transition: none !important;
 }

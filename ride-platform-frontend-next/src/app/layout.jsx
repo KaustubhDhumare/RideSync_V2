@@ -34,13 +34,29 @@ export const metadata = {
   },
 };
 
+const themeInitScript = `
+(function() {
+  try {
+    var t = localStorage.getItem('ridersync_theme');
+    document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+  } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
+})();
+`;
+
 export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
+      data-theme="light"
+      suppressHydrationWarning
       className={`${barlowCondensed.variable} ${figtree.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="bg-ground text-ink min-h-screen flex flex-col relative">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="bg-ground text-ink min-h-screen flex flex-col relative transition-colors duration-200">
         <TopoCanvas className="fixed inset-0 w-screen h-screen z-0 opacity-85" />
         <AnimatedCursor />
         <div className="relative z-10 min-h-screen flex flex-col flex-1">

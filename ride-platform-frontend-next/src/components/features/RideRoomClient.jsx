@@ -25,6 +25,8 @@ import { rideApi } from "@/api/rideApi";
 import { BASE_URL } from "@/constants/constants";
 import { RideRoomSkeleton, Skeleton } from "@/components/ui/Skeleton";
 import HoldButton from "@/components/ui/HoldButton";
+import VisibilityToggle from "@/components/ui/VisibilityToggle";
+import RiderCountStepper from "@/components/ui/RiderCountStepper";
 
 const computeBearing = (lat1, lng1, lat2, lng2) => {
   const toRad = (deg) => (deg * Math.PI) / 180;
@@ -603,33 +605,53 @@ export default function RideRoomClient({ roomCode }) {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 pt-3 border-t border-line text-xs">
-            <div className="flex items-start gap-2.5">
-              <MapPin className="h-4 w-4 text-signal shrink-0 mt-0.5" />
-              <div className="min-w-0">
-                <p className="text-ink-muted">
-                  Route{" "}
-                  <span className="font-mono text-ink ml-1">
-                    {ride.distance} km
-                  </span>
-                </p>
-                <p
-                  className="font-medium text-ink truncate"
-                  title={`${ride.startLocation.name} to ${ride.destination.name}`}
-                >
-                  {ride.startLocation.name} to {ride.destination.name}
-                </p>
+          <div className="space-y-3 pt-3 border-t border-line text-xs">
+            {/* Vertical Start -> Destination Route Timeline */}
+            <div className="flex items-stretch gap-2.5 min-w-0">
+              <div
+                aria-hidden="true"
+                className="flex flex-col items-center py-1 shrink-0"
+              >
+                <span className="h-2.5 w-2.5 rounded-full bg-topo ring-2 ring-topo/20" />
+                <span className="w-px flex-1 bg-line-strong my-1 min-h-[14px]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-signal ring-2 ring-signal/20" />
+              </div>
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-topo">
+                    Start (A)
+                  </p>
+                  <p
+                    className="font-medium text-ink truncate"
+                    title={ride.startLocation.name}
+                  >
+                    {ride.startLocation.name}
+                  </p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-mono uppercase tracking-wider text-signal">
+                    Destination (B)
+                  </p>
+                  <p
+                    className="font-medium text-ink truncate"
+                    title={ride.destination.name}
+                  >
+                    {ride.destination.name}
+                  </p>
+                </div>
               </div>
             </div>
 
-            <div className="flex items-start gap-2.5">
-              <Clock className="h-4 w-4 text-topo shrink-0 mt-0.5" />
-              <div>
-                <p className="text-ink-muted">Scheduled</p>
-                <p className="font-mono font-medium text-ink tabular-nums">
+            <div className="flex items-center justify-between pt-2.5 border-t border-line">
+              <div className="flex items-center gap-2 text-ink-muted">
+                <Clock className="h-3.5 w-3.5 text-topo shrink-0" />
+                <span className="font-mono font-medium text-ink tabular-nums">
                   {ride.date} {ride.time}
-                </p>
+                </span>
               </div>
+              <span className="font-mono font-bold text-topo tabular-nums">
+                {ride.distance} km
+              </span>
             </div>
           </div>
         </div>
@@ -923,36 +945,36 @@ export default function RideRoomClient({ roomCode }) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-ink-muted mb-1.5">
+                  <span className="block text-xs font-medium text-ink-muted mb-1.5">
                     Visibility
-                  </label>
-                  <select
+                  </span>
+                  <VisibilityToggle
+                    compact
                     value={editForm.visibility}
-                    onChange={(e) =>
-                      setEditForm({ ...editForm, visibility: e.target.value })
+                    onChange={(next) =>
+                      setEditForm({ ...editForm, visibility: next })
                     }
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-ground border border-line-strong text-ink text-sm focus:border-signal outline-none"
-                  >
-                    <option value="private">Private</option>
-                    <option value="public">Public</option>
-                  </select>
+                  />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-ink-muted mb-1.5">
-                    Max Riders
-                  </label>
-                  <input
-                    type="number"
-                    min="2"
-                    max="15"
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-xs font-medium text-ink-muted">
+                      Max Riders
+                    </span>
+                    <span className="text-[11px] font-mono text-ink-muted">
+                      2–15
+                    </span>
+                  </div>
+                  <RiderCountStepper
+                    compact
                     value={editForm.maxRiders}
-                    onChange={(e) =>
-                      setEditForm({ ...editForm, maxRiders: e.target.value })
+                    min={2}
+                    max={15}
+                    onChange={(next) =>
+                      setEditForm({ ...editForm, maxRiders: next })
                     }
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-ground border border-line-strong text-ink text-sm font-mono focus:border-signal outline-none"
-                    required
                   />
                 </div>
               </div>

@@ -229,7 +229,7 @@ export default function LiveTrackingClient() {
                   className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-surface-raised/50 transition-colors"
                 >
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2.5 mb-1.5">
+                    <div className="flex items-center gap-2.5 mb-2.5">
                       <h3 className="font-bold text-ink truncate">
                         {ride.name}
                       </h3>
@@ -237,11 +237,42 @@ export default function LiveTrackingClient() {
                         Live
                       </span>
                     </div>
-                    <p className="text-xs sm:text-sm text-ink-muted truncate">
-                      {ride.startLocation?.name || ride.startLocation}
-                      <span className="mx-2 text-ink-muted/60">to</span>
-                      {ride.destination?.name || ride.destination}
-                    </p>
+
+                    {/* Clear vertical Start -> Destination route timeline */}
+                    <div className="flex items-stretch gap-2.5 min-w-0">
+                      <div
+                        aria-hidden="true"
+                        className="flex flex-col items-center py-1 shrink-0"
+                      >
+                        <span className="h-2.5 w-2.5 rounded-full bg-topo ring-2 ring-topo/20" />
+                        <span className="w-px flex-1 bg-line-strong my-1 min-h-[12px]" />
+                        <span className="h-2.5 w-2.5 rounded-full bg-signal ring-2 ring-signal/20" />
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-1.5 text-xs sm:text-sm">
+                        <div className="flex items-baseline gap-2 min-w-0">
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-topo shrink-0 w-9">
+                            Start
+                          </span>
+                          <span
+                            className="text-ink truncate"
+                            title={ride.startLocation?.name || ride.startLocation}
+                          >
+                            {ride.startLocation?.name || ride.startLocation}
+                          </span>
+                        </div>
+                        <div className="flex items-baseline gap-2 min-w-0">
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-signal shrink-0 w-9">
+                            Dest
+                          </span>
+                          <span
+                            className="text-ink-muted truncate"
+                            title={ride.destination?.name || ride.destination}
+                          >
+                            {ride.destination?.name || ride.destination}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-6 shrink-0 font-mono text-sm tabular-nums">

@@ -4,8 +4,7 @@ import { useEffect, useRef } from "react";
 
 /**
  * Interactive Topographic Contour & Live Route Canvas.
- * Renders subtle elevation contours and a smooth animated riding path
- * that responds organically to pointer position.
+ * Dynamically adapts colors to data-theme ("dark" | "light") without remounting.
  */
 export default function TopoCanvas({ className = "" }) {
   const canvasRef = useRef(null);
@@ -25,6 +24,19 @@ export default function TopoCanvas({ className = "" }) {
     let width = 0;
     let height = 0;
     const pointer = { x: 0.68, y: 0.45, targetX: 0.68, targetY: 0.45 };
+
+    let isLight =
+      document.documentElement.getAttribute("data-theme") === "light";
+
+    const themeObserver = new MutationObserver(() => {
+      isLight =
+        document.documentElement.getAttribute("data-theme") === "light";
+      if (prefersReduced) draw();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -65,8 +77,25 @@ export default function TopoCanvas({ className = "" }) {
 
       ctx.clearRect(0, 0, width, height);
 
+      const gridColor = isLight
+        ? "rgba(17, 22, 30, 0.055)"
+        : "rgba(244, 240, 232, 0.04)";
+      const contourMajor = isLight
+        ? "rgba(17, 22, 30, 0.13)"
+        : "rgba(244, 240, 232, 0.11)";
+      const contourMinor = isLight
+        ? "rgba(17, 22, 30, 0.065)"
+        : "rgba(244, 240, 232, 0.055)";
+      const baseRoute = isLight
+        ? "rgba(13, 148, 136, 0.34)"
+        : "rgba(45, 212, 191, 0.22)";
+      const leadColor = isLight ? "#E04A1A" : "#F05A28";
+      const packColor = isLight ? "#0D9488" : "#2DD4BF";
+      const endPinColor = isLight ? "#11161E" : "#F4F0E8";
+      const pinBg = isLight ? "#F4F1EA" : "#0E1116";
+
       // Subtle lat/lng ticks
-      ctx.strokeStyle = "rgba(244, 240, 232, 0.04)";
+      ctx.strokeStyle = gridColor;
       ctx.lineWidth = 1;
       const step = 96;
       for (let gx = step; gx < width; gx += step) {
@@ -126,15 +155,13 @@ export default function TopoCanvas({ className = "" }) {
             else ctx.lineTo(px, py);
           }
           ctx.closePath();
-          ctx.strokeStyle = isMajor
-            ? "rgba(244, 240, 232, 0.11)"
-            : "rgba(244, 240, 232, 0.055)";
+          ctx.strokeStyle = isMajor ? contourMajor : contourMinor;
           ctx.lineWidth = isMajor ? 1.15 : 0.8;
           ctx.stroke();
         }
       });
 
-      // Base full route trace (muted teal hairline)
+      // Base full route trace
       ctx.beginPath();
       const samples = 140;
       for (let i = 0; i <= samples; i++) {
@@ -142,13 +169,13 @@ export default function TopoCanvas({ className = "" }) {
         if (i === 0) ctx.moveTo(pt.x, pt.y);
         else ctx.lineTo(pt.x, pt.y);
       }
-      ctx.strokeStyle = "rgba(45, 212, 191, 0.22)";
+      ctx.strokeStyle = baseRoute;
       ctx.lineWidth = 2;
       ctx.setLineDash([6, 8]);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Active traced progress path (animated head traveling smoothly)
+      // Active traced progress path
       const head = prefersReduced ? 0.62 : (time * 0.08) % 1;
       ctx.beginPath();
       const trailSamples = Math.max(2, Math.floor(head * samples));
@@ -157,23 +184,27 @@ export default function TopoCanvas({ className = "" }) {
         if (i === 0) ctx.moveTo(pt.x, pt.y);
         else ctx.lineTo(pt.x, pt.y);
       }
-      ctx.strokeStyle = "rgba(240, 90, 40, 0.85)";
+      ctx.strokeStyle = isLight
+        ? "rgba(224, 74, 26, 0.88)"
+        : "rgba(240, 90, 40, 0.85)";
       ctx.lineWidth = 2.6;
       ctx.lineCap = "round";
       ctx.stroke();
 
-      // Trailing pack rider dot (teal)
+      // Trailing pack rider dot
       const packT = Math.max(0, head - 0.11);
       const packPt = getRoutePoint(packT);
       if (head > 0.12) {
         ctx.beginPath();
         ctx.arc(packPt.x, packPt.y, 10, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(45, 212, 191, 0.16)";
+        ctx.fillStyle = isLight
+          ? "rgba(13, 148, 136, 0.18)"
+          : "rgba(45, 212, 191, 0.16)";
         ctx.fill();
         ctx.beginPath();
         ctx.arc(packPt.x, packPt.y, 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = "#2DD4BF";
-        ctx.strokeStyle = "#0E1116";
+        ctx.fillStyle = packColor;
+        ctx.strokeStyle = pinBg;
         ctx.lineWidth = 2;
         ctx.fill();
         ctx.stroke();
@@ -183,19 +214,19 @@ export default function TopoCanvas({ className = "" }) {
       const startPt = getRoutePoint(0);
       const endPt = getRoutePoint(1);
       [
-        { pt: startPt, color: "#2DD4BF" },
-        { pt: endPt, color: "#F4F0E8" },
+        { pt: startPt, color: packColor },
+        { pt: endPt, color: endPinColor },
       ].forEach(({ pt, color }) => {
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
-        ctx.fillStyle = "#0E1116";
+        ctx.fillStyle = pinBg;
         ctx.strokeStyle = color;
         ctx.lineWidth = 2;
         ctx.fill();
         ctx.stroke();
       });
 
-      // Lead rider directional chevron (vermilion)
+      // Lead rider directional chevron
       const headPt = getRoutePoint(head);
       const prevPt = getRoutePoint(Math.max(0, head - 0.01));
       const angle = Math.atan2(headPt.y - prevPt.y, headPt.x - prevPt.x);
@@ -213,8 +244,8 @@ export default function TopoCanvas({ className = "" }) {
       ctx.lineTo(-3, 0);
       ctx.lineTo(-6, 6);
       ctx.closePath();
-      ctx.fillStyle = "#F05A28";
-      ctx.strokeStyle = "#0E1116";
+      ctx.fillStyle = leadColor;
+      ctx.strokeStyle = pinBg;
       ctx.lineWidth = 1.5;
       ctx.fill();
       ctx.stroke();
@@ -233,6 +264,7 @@ export default function TopoCanvas({ className = "" }) {
     window.addEventListener("pointermove", onPointerMove, { passive: true });
 
     return () => {
+      themeObserver.disconnect();
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);

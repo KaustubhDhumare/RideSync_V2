@@ -134,9 +134,15 @@ export default function AnimatedCursor() {
       ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) rotate(${
         hovering ? 45 : angle
       }deg) scale(${ringScale})`;
+      const isLight =
+        document.documentElement.getAttribute("data-theme") === "light";
       ring.style.borderColor = hovering
-        ? "rgba(45, 212, 191, 0.9)"
-        : "rgba(244, 240, 232, 0.55)";
+        ? isLight
+          ? "rgba(13, 148, 136, 0.92)"
+          : "rgba(45, 212, 191, 0.9)"
+        : isLight
+          ? "rgba(17, 22, 30, 0.55)"
+          : "rgba(244, 240, 232, 0.55)";
 
       ibeam.style.opacity = showIBeam ? "1" : "0";
       ibeam.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%) scale(${ibeamScale})`;

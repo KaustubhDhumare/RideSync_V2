@@ -9,8 +9,6 @@ import {
   Navigation,
   Calendar,
   Clock,
-  Users,
-  Shield,
   Loader2,
   Route,
   AlertCircle,
@@ -23,6 +21,8 @@ import axios from "axios";
 import { RideContext } from "@/context/RideContext";
 import LocationInput from "@/components/LocationInput";
 import { Skeleton } from "@/components/ui/Skeleton";
+import VisibilityToggle from "@/components/ui/VisibilityToggle";
+import RiderCountStepper from "@/components/ui/RiderCountStepper";
 
 const RoutePickerMap = dynamic(() => import("@/components/RoutePickerMap"), {
   ssr: false,
@@ -33,8 +33,17 @@ export default function CreateRideClient() {
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors },
-  } = useForm();
+  } = useForm({
+    defaultValues: {
+      visibility: "private",
+      maxRiders: 10,
+    },
+  });
+  const visibility = watch("visibility");
+  const maxRiders = watch("maxRiders");
   const { createRide, isLoading } = useContext(RideContext);
   const router = useRouter();
 
@@ -68,6 +77,23 @@ export default function CreateRideClient() {
     String(today.getMonth() + 1).padStart(2, "0"),
     String(today.getDate()).padStart(2, "0"),
   ].join("-");
+
+  // Pre-fill default date & time with user's current local date/time (avoids SSR hydration mismatch)
+  useEffect(() => {
+    const now = new Date();
+    const currentDate = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, "0"),
+      String(now.getDate()).padStart(2, "0"),
+    ].join("-");
+    const currentTime = [
+      String(now.getHours()).padStart(2, "0"),
+      String(now.getMinutes()).padStart(2, "0"),
+    ].join(":");
+
+    setValue("date", currentDate);
+    setValue("time", currentTime);
+  }, [setValue]);
 
   const reverseGeocode = useCallback(async (lat, lng) => {
     try {
@@ -391,56 +417,41 @@ export default function CreateRideClient() {
           </div>
 
           <div>
-            <label
-              htmlFor="ride-max-riders"
-              className="block text-sm font-medium text-ink-muted mb-1.5"
-            >
-              Maximum Riders
-            </label>
-            <div className="relative group">
-              <Users className="h-4 w-4 text-ink-muted group-focus-within:text-signal absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                id="ride-max-riders"
-                type="number"
-                defaultValue={15}
-                {...register("maxRiders", {
-                  min: {
-                    value: 2,
-                    message: "A ride needs at least 2 people",
-                  },
-                  max: {
-                    value: 15,
-                    message: "Maximum limit is 15 riders per room",
-                  },
-                })}
-                className="w-full pl-10 pr-3.5 py-3 rounded-lg bg-ground border border-line-strong text-ink focus:border-signal focus:ring-2 focus:ring-signal/25 outline-none text-sm font-mono tabular-nums transition-colors"
-              />
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-sm font-medium text-ink-muted">
+                Maximum Riders
+              </span>
+              <span className="text-[11px] font-mono text-ink-muted">
+                2–15 limit
+              </span>
             </div>
-            {errors.maxRiders && (
-              <p className="mt-1.5 text-xs text-danger">
-                {errors.maxRiders.message}
-              </p>
-            )}
+            <RiderCountStepper
+              value={maxRiders}
+              min={2}
+              max={15}
+              onChange={(next) =>
+                setValue("maxRiders", next, { shouldDirty: true })
+              }
+            />
           </div>
 
           <div>
-            <label
-              htmlFor="ride-visibility"
-              className="block text-sm font-medium text-ink-muted mb-1.5"
-            >
-              Visibility
-            </label>
-            <div className="relative group">
-              <Shield className="h-4 w-4 text-ink-muted group-focus-within:text-signal absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <select
-                id="ride-visibility"
-                {...register("visibility")}
-                className="w-full pl-10 pr-3.5 py-3 rounded-lg bg-ground border border-line-strong text-ink focus:border-signal focus:ring-2 focus:ring-signal/25 outline-none text-sm appearance-none transition-colors"
-              >
-                <option value="private">Private (Invite Code Only)</option>
-                <option value="public">Public (Visible on Hub)</option>
-              </select>
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-sm font-medium text-ink-muted">
+                Visibility
+              </span>
+              <span className="text-[11px] text-ink-muted">
+                {visibility === "public"
+                  ? "Visible on Hub"
+                  : "Invite Code Only"}
+              </span>
             </div>
+            <VisibilityToggle
+              value={visibility}
+              onChange={(next) =>
+                setValue("visibility", next, { shouldDirty: true })
+              }
+            />
           </div>
         </div>
       </div>
